@@ -24,7 +24,7 @@ public class LlmConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "knot.llm", name = "provider", havingValue = "lm-studio", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "knot.llm", name = "provider", havingValue = "lm-studio")
     public LmStudioClient lmStudioClient(
             HttpClient llmHttpClient,
             ObjectMapper mapper,
@@ -36,18 +36,18 @@ public class LlmConfig {
                 properties
         );
     }
+
     @Bean
-    @ConditionalOnProperty(prefix = "knot.llm", name = "provider", havingValue = "claude")
-    public com.knot.backend.global.infrastructure.llm.ClaudeClient claudeClient(
+    @ConditionalOnProperty(prefix = "knot.llm", name = "provider", havingValue = "openai", matchIfMissing = true)
+    public LmStudioClient openAiClient(
             HttpClient llmHttpClient,
             ObjectMapper mapper,
             LlmProperties properties
     ) {
-        return new com.knot.backend.global.infrastructure.llm.ClaudeClient(
+        return new LmStudioClient(
                 llmHttpClient,
                 mapper,
                 properties
         );
     }
-
 }

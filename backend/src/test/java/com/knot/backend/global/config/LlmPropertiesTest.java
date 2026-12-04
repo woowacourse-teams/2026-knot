@@ -19,6 +19,7 @@ class LlmPropertiesTest {
     void validateEnabledConfiguration_success_disabled() {
         // given
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
 
         // when & then
         assertThatCode(properties::validateEnabledConfiguration).doesNotThrowAnyException();
@@ -91,24 +92,16 @@ class LlmPropertiesTest {
     }
 
     @Test
-    void claudeRejectsIncompatibleThinkingBeforeRequests() {
+    void rejectsRetiredClaudeProvider() {
         LlmProperties properties = validProperties();
         properties.setProvider("claude");
-        properties.setModel("claude-sonnet-5-5");
-        properties.setClaudeThinkingType("between_tools");
-        assertThatCode(properties::validateEnabledConfiguration).doesNotThrowAnyException();
-        properties.setClaudeThinkingType("disabled");
-        assertThatThrownBy(properties::validateEnabledConfiguration)
-                .hasMessage(LlmErrorCode.LLM_INVALID_CONFIGURATION.getMessage());
-        properties.setModel("claude-haiku-5-5");
-        assertThatCode(properties::validateEnabledConfiguration).doesNotThrowAnyException();
-        properties.setClaudeThinkingType("between_tools");
         assertThatThrownBy(properties::validateEnabledConfiguration)
                 .hasMessage(LlmErrorCode.LLM_INVALID_CONFIGURATION.getMessage());
     }
 
     private LlmProperties validProperties() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setEnabled(true);
         properties.setBaseUrl(URI.create("https://llm.example.com"));
         properties.setApiToken("test-secret");

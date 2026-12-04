@@ -207,6 +207,7 @@ class SearchSpringAiModelTest {
             SearchToolAccess access
     ) {
         LlmProperties llm = new LlmProperties();
+        llm.setProvider("lm-studio");
         llm.setEnabled(true);
         llm.setBaseUrl(server.baseUrl());
         llm.setApiToken("test-token");

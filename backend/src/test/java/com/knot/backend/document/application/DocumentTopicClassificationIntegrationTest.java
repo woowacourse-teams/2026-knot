@@ -89,6 +89,7 @@ class DocumentTopicClassificationIntegrationTest {
 
     private DocumentTopicClassificationService service(LlmHttpServer server) {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setEnabled(true);
         properties.setBaseUrl(server.baseUrl());
         properties.setApiToken("test-secret");

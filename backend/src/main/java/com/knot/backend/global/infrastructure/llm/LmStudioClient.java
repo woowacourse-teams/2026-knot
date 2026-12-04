@@ -67,26 +67,44 @@ public class LmStudioClient implements LlmClient {
                 "stream",
                 false
         );
-        body.put(
-                "temperature",
-                options.temperature()
-        );
-        body.put(
-                "top_p",
-                options.topP()
-        );
-        body.put(
-                "top_k",
-                options.topK()
-        );
-        body.put(
-                "repeat_penalty",
-                options.repeatPenalty()
-        );
-        body.put(
-                "max_tokens",
-                options.maxTokens()
-        );
+        if (openAi()) {
+            body.put(
+                    "max_completion_tokens",
+                    Math.addExact(
+                            options.maxTokens(),
+                            1024
+                    )
+            );
+            body.put(
+                    "reasoning_effort",
+                    "low"
+            );
+            body.put(
+                    "store",
+                    false
+            );
+        } else {
+            body.put(
+                    "temperature",
+                    options.temperature()
+            );
+            body.put(
+                    "top_p",
+                    options.topP()
+            );
+            body.put(
+                    "top_k",
+                    options.topK()
+            );
+            body.put(
+                    "repeat_penalty",
+                    options.repeatPenalty()
+            );
+            body.put(
+                    "max_tokens",
+                    options.maxTokens()
+            );
+        }
         ArrayNode messages = body.putArray("messages");
         for (LlmMessage message : request.messages()) {
             ObjectNode item = messages.addObject();
@@ -118,11 +136,17 @@ public class LmStudioClient implements LlmClient {
                 request.outputSchema()
                         .deepCopy()
         );
-        addThinkingSettings(
-                body,
-                options
-        );
+        if (!openAi()) {
+            addThinkingSettings(
+                    body,
+                    options
+            );
+        }
         return body;
+    }
+
+    private boolean openAi() {
+        return "openai".equals(properties.getProvider());
     }
 
     private void addThinkingSettings(
@@ -288,7 +312,10 @@ public class LmStudioClient implements LlmClient {
         }
         String type = error.path("type")
                 .asString();
-        if ("exceed_context_size_error".equals(type)) {
+        if ("context_length_exceeded".equals(
+                error.path("code")
+                        .asString()
+        ) || "exceed_context_size_error".equals(type)) {
             return true;
         }
         if ("BadRequestError".equals(type) && "input_tokens".equals(

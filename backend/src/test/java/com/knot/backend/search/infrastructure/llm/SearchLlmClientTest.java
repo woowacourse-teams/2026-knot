@@ -33,8 +33,8 @@ class SearchLlmClientTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"intent", "complete", "evidence", "stream"})
-    @DisplayName("Claude 탐색 요청에는 지원하지 않는 temperature를 보내지 않는다")
-    void request_success_omitsTemperatureForClaude(String operation) throws Exception {
+    @DisplayName("GPT 탐색 요청에는 지원하지 않는 temperature를 보내지 않는다")
+    void request_success_omitsTemperatureForOpenAi(String operation) throws Exception {
         try (LlmHttpServer server = new LlmHttpServer(); SearchAgentHttp http = transport()) {
             String completion = "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"{}\"}}]}";
             server.respond(
@@ -44,10 +44,10 @@ class SearchLlmClientTest {
                             : completion
             );
             LlmProperties properties = new LlmProperties();
-            properties.setProvider("claude");
+            properties.setProvider("openai");
             properties.setBaseUrl(server.baseUrl());
             properties.setApiToken("test-token");
-            properties.setModel("claude-sonnet-5-5");
+            properties.setModel("gpt-6.2-sol");
             SearchLlmClient client = new SearchLlmClient(
                     http,
                     properties
@@ -84,12 +84,12 @@ class SearchLlmClientTest {
                 assertThat(
                         body.at("/response_format/json_schema/schema/properties/evidenceIds")
                                 .has("maxItems")
-                ).isFalse();
+                ).isTrue();
             }
             assertThat(
                     body.path("model")
                             .asString()
-            ).isEqualTo("claude-sonnet-5-5");
+            ).isEqualTo("gpt-6.2-sol");
             assertThat(server.requestCount()).isEqualTo(1);
         }
     }
@@ -676,6 +676,7 @@ class SearchLlmClientTest {
             SearchAgentHttp http
     ) {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(server.baseUrl());
         properties.setApiToken("test-token");
         properties.setModel("test-model");

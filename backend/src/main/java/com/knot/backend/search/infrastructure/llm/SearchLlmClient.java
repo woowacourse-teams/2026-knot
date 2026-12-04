@@ -15,6 +15,7 @@ import java.net.URI;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -32,12 +33,12 @@ public class SearchLlmClient {
                 false
         );
         request.put(
-                "max_tokens",
-                512
+                openAi() ? "max_completion_tokens" : "max_tokens",
+                openAi() ? 2048 : 512
         );
         request.put(
                 "reasoning_effort",
-                "none"
+                openAi() ? "low" : "none"
         );
         request.put(
                 "response_format",
@@ -149,6 +150,13 @@ public class SearchLlmClient {
             List<Map<String, Object>> messages,
             List<Map<String, Object>> tools
     ) {
+        if (openAi() && !tools.isEmpty()) {
+            return openAiToolResponse(
+                    scope,
+                    messages,
+                    tools
+            );
+        }
         Map<String, Object> body = body(
                 messages,
                 false
@@ -172,6 +180,27 @@ public class SearchLlmClient {
                         Map.of()
                 )
         );
+    }
+
+    private JsonNode openAiToolResponse(
+            SearchToolScope scope,
+            List<Map<String, Object>> messages,
+            List<Map<String, Object>> tools
+    ) {
+        OpenAiSearchTools protocol = new OpenAiSearchTools(new ObjectMapper());
+        JsonNode response = http.json(
+                properties.getBaseUrl()
+                        .resolve("/v1/responses"),
+                properties.getApiToken(),
+                protocol.request(
+                        properties.getModel(),
+                        messages,
+                        tools
+                ),
+                scope,
+                Map.of()
+        );
+        return protocol.assistantMessage(response);
     }
 
     public JsonNode evidence(
@@ -263,7 +292,7 @@ public class SearchLlmClient {
             );
             request.put(
                     "response_format",
-                    responseFormat.apply(!"claude".equals(properties.getProvider()))
+                    responseFormat.apply(true)
             );
             http.stream(
                     endpoint(),
@@ -485,15 +514,23 @@ public class SearchLlmClient {
                 "stream",
                 stream
         );
-        if ("openai".equals(properties.getProvider())) {
+        if (openAi()) {
+            result.put(
+                    "store",
+                    false
+            );
+            if ("gpt-6.2-sol".equals(properties.getModel())) {
+                result.put(
+                        "reasoning_effort",
+                        "low"
+                );
+            }
             return result;
         }
-        if (!"claude".equals(properties.getProvider())) {
-            result.put(
-                    "temperature",
-                    0
-            );
-        }
+        result.put(
+                "temperature",
+                0
+        );
         result.put(
                 "chat_template_kwargs",
                 Map.of(
@@ -525,6 +562,10 @@ public class SearchLlmClient {
             throw new SearchToolException("INVALID_MODEL_RESPONSE");
         }
         return choices.get(0);
+    }
+
+    private boolean openAi() {
+        return "openai".equals(properties.getProvider());
     }
 
     private URI endpoint() {

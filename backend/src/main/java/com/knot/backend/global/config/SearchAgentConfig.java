@@ -194,6 +194,7 @@ public class SearchAgentConfig {
             ObjectMapper mapper,
             Optional<SearchSpringAiModel> springAi,
             SearchAgentHttp http,
+            @Value("${knot.llm.provider:openai}") String provider,
             @Value("${knot.search.openai-fallback.enabled:false}") boolean fallbackEnabled,
             @Value("${knot.search.openai-fallback.api-key:}") String fallbackKey,
             @Value("${knot.search.openai-fallback.model}") String fallbackModel
@@ -207,7 +208,7 @@ public class SearchAgentConfig {
                 springAi,
                 openAiFallback(
                         http,
-                        fallbackEnabled,
+                        fallbackEnabled && !"openai".equals(provider),
                         fallbackKey,
                         fallbackModel
                 )
@@ -247,6 +248,7 @@ public class SearchAgentConfig {
             SearchAgentProperties properties,
             ObjectMapper mapper,
             SearchAgentHttp http,
+            @Value("${knot.llm.provider:openai}") String provider,
             @Value("${knot.search.openai-fallback.enabled:false}") boolean fallbackEnabled,
             @Value("${knot.search.openai-fallback.api-key:}") String fallbackKey,
             @Value("${knot.search.openai-fallback.model}") String fallbackModel
@@ -259,7 +261,7 @@ public class SearchAgentConfig {
                 mapper,
                 openAiFallback(
                         http,
-                        fallbackEnabled,
+                        fallbackEnabled && !"openai".equals(provider),
                         fallbackKey,
                         fallbackModel
                 )
