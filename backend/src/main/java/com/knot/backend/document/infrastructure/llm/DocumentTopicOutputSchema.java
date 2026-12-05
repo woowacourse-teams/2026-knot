@@ -10,7 +10,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 final class DocumentTopicOutputSchema {
 
-    // Larger string enums also have a total character limit in OpenAI Structured Outputs.
+    // OpenAI also limits the total string length of larger enums.
     private static final int MAX_ENUM_WITHOUT_STRING_BUDGET = 250;
 
     private final ObjectMapper mapper;
