@@ -10,6 +10,9 @@ import tools.jackson.databind.node.ObjectNode;
 
 final class DocumentTopicOutputSchema {
 
+    // OpenAI also limits the total string length of larger enums.
+    private static final int MAX_ENUM_WITHOUT_STRING_BUDGET = 250;
+
     private final ObjectMapper mapper;
 
     DocumentTopicOutputSchema(ObjectMapper mapper) {
@@ -26,11 +29,9 @@ final class DocumentTopicOutputSchema {
         if (execution.consolidate()) {
             addMappings(
                     mapping,
-                    execution,
-                    allowed
+                    execution
             );
-        }
-        if (!execution.consolidate()) {
+        } else {
             addAssignments(
                     assignments,
                     execution,
@@ -38,6 +39,11 @@ final class DocumentTopicOutputSchema {
             );
         }
         ObjectNode root = object();
+        root.putObject("$defs")
+                .set(
+                        "categoryKey",
+                        choice(allowed)
+                );
         ObjectNode properties = mapper.createObjectNode();
         properties.set(
                 "assignments",
@@ -83,7 +89,11 @@ final class DocumentTopicOutputSchema {
             String id = Long.toString(target.documentId());
             properties.set(
                     id,
-                    choice(allowed)
+                    mapper.createObjectNode()
+                            .put(
+                                    "$ref",
+                                    "#/$defs/categoryKey"
+                            )
             );
             required.add(id);
         }
@@ -99,15 +109,18 @@ final class DocumentTopicOutputSchema {
 
     private void addMappings(
             ObjectNode schema,
-            DocumentTopicExecution execution,
-            ArrayNode allowed
+            DocumentTopicExecution execution
     ) {
         ObjectNode properties = mapper.createObjectNode();
         ArrayNode required = mapper.createArrayNode();
         for (DocumentTopicCandidate candidate : execution.categories()) {
             properties.set(
                     candidate.key(),
-                    choice(allowed)
+                    mapper.createObjectNode()
+                            .put(
+                                    "$ref",
+                                    "#/$defs/categoryKey"
+                            )
             );
             required.add(candidate.key());
         }
@@ -171,10 +184,13 @@ final class DocumentTopicOutputSchema {
                 "type",
                 "string"
         );
-        choice.set(
-                "enum",
-                allowed.deepCopy()
-        );
+        // The domain validates category keys again after parsing the response.
+        if (!allowed.isEmpty() && allowed.size() <= MAX_ENUM_WITHOUT_STRING_BUDGET) {
+            choice.set(
+                    "enum",
+                    allowed
+            );
+        }
         return choice;
     }
 

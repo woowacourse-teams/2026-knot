@@ -10,6 +10,7 @@ WorkingDirectory=/opt/knot-backend
 EnvironmentFile=/etc/knot-backend/knot-backend.env
 EnvironmentFile=/etc/knot-backend/recording-storage.env
 EnvironmentFile=/etc/knot-backend/recording-ai.env
+EnvironmentFile=-/etc/knot-backend/openai.env
 Environment=SPRING_PROFILES_INCLUDE=observability
 Environment=SPRING_CONFIG_ADDITIONAL_LOCATION=file:/etc/knot-backend/recording-streaming.properties
 ExecStart=/usr/bin/java -Xmx256m -XX:NativeMemoryTracking=summary -jar /opt/knot-backend/slots/green/app.jar --server.port=8081

@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.ZoneOffset;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.LongStream;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -30,6 +31,51 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 class LlmDocumentTopicPlannerTest {
+
+    @Test
+    void fullBatchSharesOneCategoryEnumAcrossAllDocuments() {
+        List<DocumentTopicTarget> targets = LongStream.rangeClosed(
+                1,
+                75
+        )
+                .mapToObj(
+                        id -> new DocumentTopicTarget(
+                                id,
+                                "",
+                                "",
+                                "",
+                                "",
+                                null,
+                                null,
+                                null,
+                                null,
+                                null
+                        )
+                )
+                .toList();
+        DocumentTopicExecution execution = new DocumentTopicExecution(
+                1,
+                1,
+                UUID.randomUUID(),
+                Instant.now(),
+                false,
+                targets,
+                List.of()
+        );
+        JsonNode schema = new DocumentTopicOutputSchema(mapper).create(execution);
+        assertThat(
+                schema.at("/$defs/categoryKey/enum")
+                        .size()
+        ).isEqualTo(75);
+        JsonNode assignments = schema.at("/properties/assignments/properties");
+        assertThat(assignments.size()).isEqualTo(75);
+        assignments.forEach(
+                field -> assertThat(
+                        field.path("$ref")
+                                .asString()
+                ).isEqualTo("#/$defs/categoryKey")
+        );
+    }
 
     @Test
     @DisplayName("문서 ID를 필수 객체 키로 요청하고 150초 응답 예산을 사용한다")

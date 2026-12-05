@@ -24,6 +24,7 @@ class MeetingSummaryLiveTest {
     @Test
     void detectsRealServerTimeout() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));
         properties.setModel(System.getenv("LLM_MODEL"));
@@ -44,6 +45,7 @@ class MeetingSummaryLiveTest {
     @Test
     void summarizesShortSyntheticMeeting() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));
         properties.setModel(System.getenv("LLM_MODEL"));
@@ -71,6 +73,7 @@ class MeetingSummaryLiveTest {
     @Test
     void summarizesLongSyntheticMeeting() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));
         properties.setModel(System.getenv("LLM_MODEL"));

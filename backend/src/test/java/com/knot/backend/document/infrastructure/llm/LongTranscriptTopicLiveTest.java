@@ -25,6 +25,7 @@ class LongTranscriptTopicLiveTest {
     @Test
     void keepsDifferentProblemsSeparateWhenTheyShareTheSameWord() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));
         properties.setModel(System.getenv("LLM_MODEL"));
@@ -121,6 +122,7 @@ class LongTranscriptTopicLiveTest {
     @Test
     void classifiesAndMergesTopicsAcrossRealModelCalls() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));
         properties.setModel(System.getenv("LLM_MODEL"));

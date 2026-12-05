@@ -536,12 +536,66 @@ class LmStudioClientTest {
         }
     }
 
+    @Test
+    @DisplayName("OpenAI 문서 생성에는 Sol 호환 옵션과 JSON 스키마만 보낸다")
+    void complete_openAiUsesSupportedOptions() throws Exception {
+        try (LlmHttpServer server = new LlmHttpServer()) {
+            server.respond(
+                    200,
+                    """
+                            {"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}
+                            """
+            );
+            LlmProperties properties = new LlmProperties();
+            properties.setEnabled(true);
+            properties.setProvider("openai");
+            properties.setBaseUrl(server.baseUrl());
+            properties.setApiToken("test-secret");
+            properties.setModel("gpt-6.2-sol");
+            properties.validateEnabledConfiguration();
+            LmStudioClient client = new LmStudioClient(
+                    HttpClient.newHttpClient(),
+                    mapper,
+                    properties
+            );
+
+            assertThat(client.complete(request())).isEqualTo("{}");
+            assertThat(server.authorization()).isEqualTo("Bearer test-secret");
+            JsonNode body = mapper.readTree(server.requestBody());
+            assertThat(
+                    body.path("model")
+                            .asString()
+            ).isEqualTo("gpt-6.2-sol");
+            assertThat(
+                    body.path("max_completion_tokens")
+                            .asInt()
+            ).isEqualTo(2048);
+            assertThat(
+                    body.path("reasoning_effort")
+                            .asString()
+            ).isEqualTo("low");
+            assertThat(
+                    body.path("response_format")
+                            .path("type")
+                            .asString()
+            ).isEqualTo("json_schema");
+            assertThat(
+                    body.path("store")
+                            .asBoolean()
+            ).isFalse();
+            assertThat(body.has("max_tokens")).isFalse();
+            assertThat(body.has("temperature")).isFalse();
+            assertThat(body.has("chat_template_kwargs")).isFalse();
+        }
+    }
+
     private LmStudioClient client(
             LlmHttpServer server,
             Duration timeout,
             long maxBytes
     ) {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setEnabled(true);
         properties.setBaseUrl(server.baseUrl());
         properties.setApiToken("test-secret");

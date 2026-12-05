@@ -23,6 +23,7 @@ class DocumentLongInputLiveModelTest {
     @Test
     void generatesFromMultipleSyntheticChunksUsingRealModel() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));
         properties.setModel(System.getenv("LLM_MODEL"));

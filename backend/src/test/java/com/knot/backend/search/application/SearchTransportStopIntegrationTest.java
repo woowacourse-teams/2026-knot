@@ -239,6 +239,7 @@ class SearchTransportStopIntegrationTest {
             });
             if (duringClassification) {
                 LlmProperties llm = new LlmProperties();
+                llm.setProvider("lm-studio");
                 llm.setBaseUrl(
                         server.baseUrl()
                                 .resolve("/v1")

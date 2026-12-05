@@ -833,6 +833,55 @@ class SearchMcpDocumentRetrieverTest {
     }
 
     @Test
+    void replaysEarlierOpenAiToolResultsOnThirdRequest() {
+        OpenAiSearchTools protocol = new OpenAiSearchTools(mapper);
+        String output = """
+                {"status":"completed","output":[{"type":"function_call","call_id":"%s",
+                "name":"list_documents","arguments":"{}"}]}
+                """;
+        when(
+                llm.complete(
+                        eq(scope),
+                        any(),
+                        any()
+                )
+        ).thenReturn(
+                protocol.assistantMessage(mapper.readTree(output.formatted("first"))),
+                protocol.assistantMessage(mapper.readTree(output.formatted("second"))),
+                mapper.readTree("{\"role\":\"assistant\",\"content\":\"완료\"}")
+        );
+        when(
+                mcp.call(
+                        eq(scope),
+                        eq("list_documents"),
+                        any()
+                )
+        ).thenReturn(mapper.readTree("{\"items\":[]}"));
+        retriever.retrieve(
+                scope,
+                "합성 질문"
+        );
+        org.mockito.ArgumentCaptor<List<Map<String, Object>>> messages = org.mockito.ArgumentCaptor.captor();
+        verify(
+                llm,
+                times(3)
+        ).complete(
+                eq(scope),
+                messages.capture(),
+                any()
+        );
+        assertThat(
+                messages.getAllValues()
+                        .get(2)
+        ).filteredOn(entry -> "tool".equals(entry.get("role")))
+                .extracting(entry -> entry.get("tool_call_id"))
+                .containsExactly(
+                        "first",
+                        "second"
+                );
+    }
+
+    @Test
     @DisplayName("같은 도구 입력을 반복하면 모델에 입력 변경 또는 탐색 종료를 안내한다")
     void retrieve_success_repeatedToolCallReturnsGuidance() {
         org.mockito.ArgumentCaptor<List<Map<String, Object>>> messages = org.mockito.ArgumentCaptor.captor();

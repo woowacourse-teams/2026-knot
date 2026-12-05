@@ -187,6 +187,7 @@ class DocumentTopicLiveModelTest {
 
     private LlmDocumentTopicPlanner planner() {
         LlmProperties properties = new LlmProperties();
+        properties.setProvider("lm-studio");
         properties.setEnabled(true);
         properties.setBaseUrl(URI.create(System.getenv("LLM_BASE_URL")));
         properties.setApiToken(System.getenv("LLM_API_TOKEN"));

@@ -1,6 +1,6 @@
 # 데모 공급자 전환
 
-CLOVA Speech는 최종 음성 파일의 서명 URL을 받아 한 번 동기 전사한다. Claude는 기존 `LlmClient`를 구현한다. 영구 기능인 전사 우선 공개·전체 요약·화자 표시명·참가자 수는 공급자 설정과 분리돼 있다. 이 문서는 배포를 수행하지 않는다.
+CLOVA Speech는 최종 음성 파일의 서명 URL을 받아 한 번 동기 전사한다. 요약·분류·문서 생성은 공용 `LlmClient`로 OpenAI GPT-6.2 Sol을 호출한다. 영구 기능인 전사 우선 공개·전체 요약·화자 표시명·참가자 수는 공급자 설정과 분리돼 있다. 이 문서는 배포를 수행하지 않는다.
 
 ## 전환 전
 
@@ -9,7 +9,7 @@ CLOVA Speech는 최종 음성 파일의 서명 URL을 받아 한 번 동기 전�
 3. `demo.env.example`을 저장소 밖 권한 600 파일 또는 배포 비밀 저장소에 복사한다. CLOVA invoke URL에는 `/recognizer/url`을 붙이지 않는다. 키·서명 URL·전사 원문을 로그나 PR에 남기지 않는다.
 4. NCP 도메인의 화자 인식을 활성화하고, 서명 다운로드 URL에 NCP가 접근할 수 있는지 확인한다. `RECORDING_INCREMENTAL_TRANSCRIPTION_ENABLED=false`가 필수이며, 잘못된 조합은 기동 시 거절한다. PCM 조각 녹음은 `RECORDING_AUDIO_FINALIZATION_ENABLED=true`로 최종 WAV 생성을 켠다(기본 false). 최종 WAV 생성·저장은 기존 서버가 맡고 Mac mini의 입력 준비/구간 전사는 새 녹음에 사용하지 않는다.
 5. `MEETING_SUMMARY_WORKER_ENABLED=true`와 `DOCUMENT_GENERATION_WORKER_ENABLED=true`를 확인한다. 두 기본값은 false이며 폴링 간격만 지정하면 실행되지 않는다.
-6. Claude 키의 크레딧·만료와 모델 접근을 확인한다. `LLM_PROVIDER`는 요약과 주제별 문서뿐 아니라 같은 포트를 쓰는 제목·탐색 등에도 적용된다. 실행 중인 요청을 소진한 뒤 모든 인스턴스에 같은 설정을 적용한다.
+6. 개발용 OpenAI 키의 모델 접근 권한을 확인하고 기존 Claude 환경값은 같은 배포에서 함께 교체한다. `LLM_PROVIDER`는 요약과 주제별 문서뿐 아니라 같은 포트를 쓰는 제목·탐색 등에도 적용된다. 실행 중인 요청을 소진한 뒤 모든 인스턴스에 같은 설정을 적용한다.
 
 ## 리허설과 관측
 
@@ -28,6 +28,6 @@ CLOVA Speech는 최종 음성 파일의 서명 URL을 받아 한 번 동기 전�
 
 복귀 후 짧은 녹음으로 전사 먼저 보기·전체 요약·이름 수정·참가자 수 저장을 재검증한다. 로컬 증분 전사에서는 2분 구간을 자동으로 처리하고, 종료 후 전체 화자 재군집 단계에 확정한 참가자 수를 적용한다. 이미 처리한 구간을 다시 전사하지 않는다. 클라우드 어댑터를 코드에서 제거할 때도 이 영구 기능과 V73 데이터는 유지한다.
 
-Claude 데모 어댑터는 Sonnet 5.5의 `between_tools`/`adaptive`, Haiku 5.5의 `disabled`/`adaptive` 조합을 지원한다. 로컬 모델용 temperature/top-p/top-k/repeat-penalty/개별 thinking 옵션은 공급자 간 공통 보장이 아니며, Claude에서는 서버의 모델·thinking 설정과 모델 기본 샘플링을 사용하고 maxTokens를 전달한다. [Thinking 공식 문서](https://platform.claude.com/docs/en/build-with-claude/thinking)를 기준으로 지원 조합을 검증한다.
+GPT-6.2 Sol은 `LLM_PROVIDER=openai`, `LLM_BASE_URL=https://api.openai.com`, `LLM_MODEL=gpt-6.2-sol`을 사용한다. 개발·운영 서버에서는 해당 환경의 OpenAI Platform 키를 `/etc/knot-backend/openai.env`에 `OPENAI_API_KEY=...` 한 줄로 넣는다(소유자 root, 권한 600). 두 슬롯 모두 기동할 때 이 파일을 읽는다. 키가 있으면 앱이 openai 프로필을 추가하고 기존 `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_TOKEN` 값 대신 OpenAI 주소와 모델, 새 키를 사용한다. `LLM_ENABLED=false`는 명시적인 비활성 설정이므로 서비스를 켤 때는 true로 설정한다. 기능별 워커 스위치는 기존 환경 설정을 따른다.
 
 로컬 증분 전사의 고정 참가자 수는 재군집 가능한 증거가 필요하다. 증거가 없는 이전 파이프라인 결과는 고정 수를 무시해 성공시키지 않고 병합 오류로 처리한다. 자동 감지의 기존 병합 동작은 유지한다.

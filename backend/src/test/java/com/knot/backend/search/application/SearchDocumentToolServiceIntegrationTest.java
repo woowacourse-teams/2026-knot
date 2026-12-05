@@ -1209,6 +1209,7 @@ class SearchDocumentToolServiceIntegrationTest {
                         .write(bytes);
             });
             com.knot.backend.global.config.LlmProperties llmProperties = new com.knot.backend.global.config.LlmProperties();
+            llmProperties.setProvider("lm-studio");
             llmProperties.setBaseUrl(server.baseUrl());
             llmProperties.setApiToken("test-token");
             llmProperties.setModel("test-model");

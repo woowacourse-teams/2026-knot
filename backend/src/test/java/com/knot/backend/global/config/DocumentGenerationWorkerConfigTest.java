@@ -37,6 +37,7 @@ class DocumentGenerationWorkerConfigTest {
     void executor_success_boundedCapacity() {
         // given
         LlmProperties llm = new LlmProperties();
+        llm.setProvider("lm-studio");
         llm.setEnabled(true);
         // when
         ThreadPoolTaskExecutor executor = new DocumentGenerationWorkerConfig().documentGenerationExecutor(
@@ -66,6 +67,7 @@ class DocumentGenerationWorkerConfigTest {
     void validate_failure_shortLease() {
         // given
         LlmProperties llm = new LlmProperties();
+        llm.setProvider("lm-studio");
         llm.setEnabled(true);
         DocumentGenerationWorkerProperties properties = new DocumentGenerationWorkerProperties();
         properties.setExecutionLease(Duration.ofSeconds(120));
@@ -78,6 +80,7 @@ class DocumentGenerationWorkerConfigTest {
     void validate_failure_invalidCapacityAndBackoff() {
         // given
         LlmProperties llm = new LlmProperties();
+        llm.setProvider("lm-studio");
         llm.setEnabled(true);
         DocumentGenerationWorkerProperties properties = new DocumentGenerationWorkerProperties();
         properties.setConcurrency(0);
