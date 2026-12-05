@@ -12,7 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 final class OpenAiSearchTools {
 
-    private static final String OUTPUT_ITEMS = "openai_output_items";
+    static final String OUTPUT_ITEMS = "openai_output_items";
     private final ObjectMapper mapper;
 
     OpenAiSearchTools(ObjectMapper mapper) {
@@ -153,6 +153,7 @@ final class OpenAiSearchTools {
                 );
                 retained.add(item);
             } else if ("message".equals(type)) {
+                retained.add(item);
                 appendText(
                         message,
                         item

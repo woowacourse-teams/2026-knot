@@ -125,8 +125,8 @@ public class SearchMcpDocumentRetriever implements SearchDocumentRetriever {
                         0
                 );
             }
-            messages = retainLatestToolExchange(
-                    initialMessages,
+            messages = appendToolExchange(
+                    response.has(OpenAiSearchTools.OUTPUT_ITEMS) ? messages : initialMessages,
                     response
             );
             for (JsonNode call : calls) {
@@ -150,11 +150,11 @@ public class SearchMcpDocumentRetriever implements SearchDocumentRetriever {
         throw new SearchToolException("SEARCH_TOOL_LIMIT_EXCEEDED");
     }
 
-    private List<Map<String, Object>> retainLatestToolExchange(
-            List<Map<String, Object>> initialMessages,
+    private List<Map<String, Object>> appendToolExchange(
+            List<Map<String, Object>> history,
             JsonNode response
     ) {
-        List<Map<String, Object>> retained = new ArrayList<>(initialMessages);
+        List<Map<String, Object>> retained = new ArrayList<>(history);
         retained.add(assistantMessage(response));
         return retained;
     }

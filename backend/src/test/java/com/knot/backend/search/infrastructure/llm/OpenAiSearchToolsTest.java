@@ -17,15 +17,20 @@ class OpenAiSearchToolsTest {
 
     @Test
     void preservesToolCallIdAndEncryptedReasoningInStatelessFollowup() {
-        JsonNode assistant = protocol.assistantMessage(mapper.readTree("""
-                {
-                  "status": "completed",
-                  "output": [
-                    {"type": "reasoning", "encrypted_content": "opaque", "summary": []},
-                    {"type": "function_call", "call_id": "call_1", "name": "lookup", "arguments": "{}"}
-                  ]
-                }
-                """));
+        JsonNode assistant = protocol.assistantMessage(
+                mapper.readTree(
+                        """
+                                {
+                                  "status": "completed",
+                                  "output": [
+                                    {"type": "reasoning", "encrypted_content": "opaque", "summary": []},
+                                    {"type":"message","role":"assistant","phase":"commentary","content":[{"type":"output_text","text":"Checking"}]},
+                                    {"type": "function_call", "call_id": "call_1", "name": "lookup", "arguments": "{}"}
+                                  ]
+                                }
+                                """
+                )
+        );
         assertThat(
                 assistant.path("tool_calls")
                         .get(0)
@@ -82,6 +87,14 @@ class OpenAiSearchToolsTest {
                         .asString()
         ).isEqualTo("lookup");
         assertThat(
+                request.at("/input/1/phase")
+                        .asString()
+        ).isEqualTo("commentary");
+        assertThat(
+                request.at("/input/1/content/0/text")
+                        .asString()
+        ).isEqualTo("Checking");
+        assertThat(
                 request.path("input")
                         .get(0)
                         .path("type")
@@ -89,19 +102,19 @@ class OpenAiSearchToolsTest {
         ).isEqualTo("reasoning");
         assertThat(
                 request.path("input")
-                        .get(1)
+                        .get(2)
                         .path("call_id")
                         .asString()
         ).isEqualTo("call_1");
         assertThat(
                 request.path("input")
-                        .get(2)
+                        .get(3)
                         .path("type")
                         .asString()
         ).isEqualTo("function_call_output");
         assertThat(
                 request.path("input")
-                        .get(2)
+                        .get(3)
                         .path("call_id")
                         .asString()
         ).isEqualTo("call_1");
