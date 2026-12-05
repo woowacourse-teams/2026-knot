@@ -28,6 +28,6 @@ CLOVA Speech는 최종 음성 파일의 서명 URL을 받아 한 번 동기 전�
 
 복귀 후 짧은 녹음으로 전사 먼저 보기·전체 요약·이름 수정·참가자 수 저장을 재검증한다. 로컬 증분 전사에서는 2분 구간을 자동으로 처리하고, 종료 후 전체 화자 재군집 단계에 확정한 참가자 수를 적용한다. 이미 처리한 구간을 다시 전사하지 않는다. 클라우드 어댑터를 코드에서 제거할 때도 이 영구 기능과 V73 데이터는 유지한다.
 
-GPT-6.2 Sol은 `LLM_PROVIDER=openai`, `LLM_BASE_URL=https://api.openai.com`, `LLM_MODEL=gpt-6.2-sol`을 사용한다. `LLM_API_TOKEN`은 환경별 비밀 저장소에서 주입한다.
+GPT-6.2 Sol은 `LLM_PROVIDER=openai`, `LLM_BASE_URL=https://api.openai.com`, `LLM_MODEL=gpt-6.2-sol`을 사용한다. 개발·운영 서버에서는 해당 환경의 OpenAI Platform 키를 `/etc/knot-backend/openai.env`에 `OPENAI_API_KEY=...` 한 줄로 넣는다(소유자 root, 권한 600). 두 슬롯 모두 기동할 때 이 파일을 읽는다. 키가 있으면 앱이 openai 프로필을 추가하고 기존 `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_TOKEN` 값 대신 OpenAI 주소와 모델, 새 키를 사용한다. `LLM_ENABLED=false`는 명시적인 비활성 설정이므로 서비스를 켤 때는 true로 설정한다. 기능별 워커 스위치는 기존 환경 설정을 따른다.
 
 로컬 증분 전사의 고정 참가자 수는 재군집 가능한 증거가 필요하다. 증거가 없는 이전 파이프라인 결과는 고정 수를 무시해 성공시키지 않고 병합 오류로 처리한다. 자동 감지의 기존 병합 동작은 유지한다.
